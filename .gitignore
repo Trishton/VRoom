@@ -32,6 +32,9 @@
 # Idea cache directory
 .idea/
 
+# XCode Workspace
+*.xcworkspace*
+
 # Gradle cache directory
 .gradle/
 

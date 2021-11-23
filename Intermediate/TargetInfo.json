@@ -1,0 +1,14 @@
+{
+	"Targets": [
+		{
+			"Name": "FinalProject",
+			"Path": "/Users/adhanr/Documents/Unreal Projects/FinalProject/Source/FinalProject.Target.cs",
+			"Type": "Game"
+		},
+		{
+			"Name": "FinalProjectEditor",
+			"Path": "/Users/adhanr/Documents/Unreal Projects/FinalProject/Source/FinalProjectEditor.Target.cs",
+			"Type": "Editor"
+		}
+	]
+}
