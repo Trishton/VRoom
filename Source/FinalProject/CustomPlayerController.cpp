@@ -3,6 +3,7 @@
 
 #include "CustomPlayerController.h"
 #include "PlayerCharacter.h"
+#include "VRCharacter.h"
 
 // Sets default values
 ACustomPlayerController::ACustomPlayerController()
@@ -31,6 +32,11 @@ void ACustomPlayerController::SetupInputComponent()
 	InputComponent->BindAction("Crouch", IE_Released, this, &ACustomPlayerController::EndCrouch);
 	InputComponent->BindAction("RunToggle", IE_Pressed, this, &ACustomPlayerController::RunToggle);
 	InputComponent->BindAction("Pickup", IE_Pressed, this, &ACustomPlayerController::Pickup);
+
+	InputComponent->BindAction("GrabRight", IE_Pressed, this, &ACustomPlayerController::PickUpRight);
+	InputComponent->BindAction("GrabRight", IE_Released, this, &ACustomPlayerController::DropRight);
+	InputComponent->BindAction("GrabLeft", IE_Pressed, this, &ACustomPlayerController::PickUpLeft);
+	InputComponent->BindAction("GrabLeft", IE_Released, this, &ACustomPlayerController::DropLeft);
 }
 
 void ACustomPlayerController::MoveForward(float value)
@@ -143,4 +149,40 @@ void ACustomPlayerController::Pickup()
 		character->OnPickup();
 	}
 	*/
+}
+
+void ACustomPlayerController::PickUpRight()
+{
+	AVRCharacter* character = Cast<AVRCharacter>(this->GetCharacter());
+	if (character)
+	{
+		character->PickUpObject(EControllerHand::Right);
+	}
+}
+
+void ACustomPlayerController::PickUpLeft()
+{
+	AVRCharacter* character = Cast<AVRCharacter>(this->GetCharacter());
+	if (character)
+	{
+		character->PickUpObject(EControllerHand::Left);
+	}
+}
+
+void ACustomPlayerController::DropRight()
+{
+	AVRCharacter* character = Cast<AVRCharacter>(this->GetCharacter());
+	if (character)
+	{
+		character->DropObject(EControllerHand::Right);
+	}
+}
+
+void ACustomPlayerController::DropLeft()
+{
+	AVRCharacter* character = Cast<AVRCharacter>(this->GetCharacter());
+	if (character)
+	{
+		character->DropObject(EControllerHand::Left);
+	}
 }

@@ -3,23 +3,38 @@
 
 #include "FinalProjectGameModeBase.h"
 
+#include "CustomPlayerController.h"
+#include "HeadMountedDisplayFunctionLibrary.h"
 #include "PlayerCharacter.h"
 
 AFinalProjectGameModeBase::AFinalProjectGameModeBase()
 {
 	// A2 Character
-	// PlayerControllerClass = ACustomPlayerController::StaticClass();
-	static ConstructorHelpers::FObjectFinder<UClass> pawnBPClass(TEXT("Class'/Game/Blueprints/VRCharacterBP.VRCharacterBP_C'"));
+	PlayerControllerClass = ACustomPlayerController::StaticClass();
 
-	if (pawnBPClass.Object) {
+	bool HMDConnected = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayConnected();
+	
+	if (HMDConnected)
+	{
+		static ConstructorHelpers::FObjectFinder<UClass> pawnBPClass(
+			TEXT("Class'/Game/Blueprints/VRCharacterBP.VRCharacterBP_C'"));
+		
+		if (pawnBPClass.Object)
+		{
+			// VR Character
+			UClass* pawnBP = (UClass*)pawnBPClass.Object;
 
-		// VR Character
-		UClass* pawnBP = (UClass*)pawnBPClass.Object;
-
-		DefaultPawnClass = pawnBP;
+			DefaultPawnClass = pawnBP;
+		}
+		else
+		{
+			// A2 Character
+			DefaultPawnClass = APlayerCharacter::StaticClass();
+		}
 	}
-	else {
-		// A2 Character
+	else
+	{
+		// TODO: Connect to PlayerCharacter BP
 		DefaultPawnClass = APlayerCharacter::StaticClass();
 	}
 

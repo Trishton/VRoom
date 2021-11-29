@@ -71,7 +71,7 @@ void AVRCharacter::PickUpObject(const EControllerHand Hand)
 			{
 				PickedUpActorLeft = HitResult.GetActor();
 				HitComponentLeft->SetSimulatePhysics(false);
-				PickedUpActorLeft->AttachToComponent(LeftHeldObjectLocationComponent, FAttachmentTransformRules::KeepRelativeTransform);
+				PickedUpActorLeft->AttachToComponent(LeftHeldObjectLocationComponent, FAttachmentTransformRules::SnapToTargetIncludingScale);
 				bIsHoldingObjectLeft = true;
 			}
 		}
@@ -97,7 +97,7 @@ void AVRCharacter::PickUpObject(const EControllerHand Hand)
 			{
 				PickedUpActorRight = HitResult.GetActor();
 				HitComponentRight->SetSimulatePhysics(false);
-				PickedUpActorRight->AttachToComponent(RightHeldObjectLocationComponent, FAttachmentTransformRules::KeepRelativeTransform);
+				PickedUpActorRight->AttachToComponent(RightHeldObjectLocationComponent, FAttachmentTransformRules::SnapToTargetIncludingScale);
 				bIsHoldingObjectRight = true;
 			}
 		}
