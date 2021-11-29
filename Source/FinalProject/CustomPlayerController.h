@@ -54,4 +54,12 @@ protected:
 	UFUNCTION()
 		void Pickup();
 
+	UFUNCTION()
+		void PickUpRight();
+	UFUNCTION()
+		void PickUpLeft();
+	UFUNCTION()
+		void DropRight();
+	UFUNCTION()
+		void DropLeft();
 };
