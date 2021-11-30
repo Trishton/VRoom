@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "SteamVRChaperoneComponent.h"
 #include "VRCharacter.generated.h"
 
 UCLASS()

@@ -3,12 +3,43 @@
 
 #include "CustomPlayerController.h"
 #include "PlayerCharacter.h"
+#include "HeadMountedDisplayFunctionLibrary.h"
 #include "VRCharacter.h"
+#include "GameFramework/GameModeBase.h"
+#include "Net/UnrealNetwork.h"
 
 // Sets default values
 ACustomPlayerController::ACustomPlayerController()
 {
+	// Set pawnA to VR Character
+	static ConstructorHelpers::FObjectFinder<UClass> VRPawnBPClass(
+		TEXT("Class'/Game/Blueprints/VRCharacterBP.VRCharacterBP_C'"));
 
+	if (VRPawnBPClass.Object)
+	{
+		// VR Character BP
+		PawnToUseA = VRPawnBPClass.Object;
+	}
+	else
+	{
+		PawnToUseA = AVRCharacter::StaticClass();
+	}
+
+	
+	// Set Pawn B to Desktop Player
+	static ConstructorHelpers::FObjectFinder<UClass> DesktopPawnBPClass(TEXT("Class'/Game/Blueprints/PlayerCharacterBPTemp.PlayerCharacterBPTemp_C'"));
+
+	if (DesktopPawnBPClass.Object)
+	{
+		// Desktop Character BP
+		PawnToUseB = DesktopPawnBPClass.Object;
+	}
+	else
+	{
+		PawnToUseB = APlayerCharacter::StaticClass();
+	}
+
+	bReplicates = true;
 }
 
 void ACustomPlayerController::SetupInputComponent()
@@ -37,6 +68,52 @@ void ACustomPlayerController::SetupInputComponent()
 	InputComponent->BindAction("GrabRight", IE_Released, this, &ACustomPlayerController::DropRight);
 	InputComponent->BindAction("GrabLeft", IE_Pressed, this, &ACustomPlayerController::PickUpLeft);
 	InputComponent->BindAction("GrabLeft", IE_Released, this, &ACustomPlayerController::DropLeft);
+}
+
+// Choose proper pawn
+void ACustomPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+
+	DeterminePawnClass();
+}
+
+void ACustomPlayerController::DeterminePawnClass_Implementation()
+{
+	bool HMDConnected = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayConnected();
+
+	if (HMDConnected)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to VR"));
+		ServerSetPawn(PawnToUseA); // Set to VR
+	}
+	else
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to Desktop"));
+		ServerSetPawn(PawnToUseB); // Set to Desktop
+	}
+}
+
+void ACustomPlayerController::ServerSetPawn_Implementation(TSubclassOf<APawn> InPawnClass)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Setting to new class"));
+	
+	MyPawnClass = InPawnClass;
+	
+	// Set Pawn Class on Server
+	ServerRestartPlayer();
+	// GetWorld()->GetAuthGameMode()->RestartPlayer(this);
+}
+
+bool ACustomPlayerController::ServerSetPawn_Validate(TSubclassOf<APawn> InPawnClass)
+{
+	return true;
+}
+
+void ACustomPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ACustomPlayerController, MyPawnClass);
 }
 
 void ACustomPlayerController::MoveForward(float value)
@@ -126,7 +203,8 @@ void ACustomPlayerController::Interact()
 	if (character)
 	{
 		character->Interact(InteractTimeout);
-		GetWorldTimerManager().SetTimer(InteractTimerHandle, character, &APlayerCharacter::InteractionEnded, InteractTimeout, false);
+		GetWorldTimerManager().SetTimer(InteractTimerHandle, character, &APlayerCharacter::InteractionEnded,
+		                                InteractTimeout, false);
 	}
 }
 

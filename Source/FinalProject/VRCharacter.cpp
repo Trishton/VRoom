@@ -28,6 +28,7 @@ AVRCharacter::AVRCharacter()
 	LeftHandComponent = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("LeftHand"));
 	LeftHandComponent->SetTrackingSource(EControllerHand::Left);
 	LeftHandComponent->AttachToComponent(VROriginComponent, FAttachmentTransformRules::KeepRelativeTransform);
+	LeftHandComponent->bDisplayDeviceModel = true;
 
 	LeftHandMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftHandStaticMesh"));
 	LeftHandMeshComponent->AttachToComponent(LeftHandComponent, FAttachmentTransformRules::KeepRelativeTransform);
@@ -39,6 +40,7 @@ AVRCharacter::AVRCharacter()
 	RightHandComponent = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("RightHand"));
 	RightHandComponent->SetTrackingSource(EControllerHand::Right);
 	RightHandComponent->AttachToComponent(VROriginComponent, FAttachmentTransformRules::KeepRelativeTransform);
+	RightHandComponent->bDisplayDeviceModel = true;
 
 	RightHandMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightHandStaticMesh"));
 	RightHandMeshComponent->AttachToComponent(RightHandComponent, FAttachmentTransformRules::KeepRelativeTransform);

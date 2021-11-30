@@ -22,11 +22,33 @@ protected:
 	// Set up input bindings for this player controller
 	virtual void SetupInputComponent() override;
 
+	virtual void BeginPlay() override;
+
 	UPROPERTY()
 	FTimerHandle InteractTimerHandle;
 
 	UPROPERTY(BlueprintReadWrite)
 	float InteractTimeout;
+
+	UPROPERTY(Replicated)
+	TSubclassOf<APawn> MyPawnClass;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Custom Player Controller")
+	TSubclassOf<APawn> PawnToUseA;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Custom Player Controller")
+	TSubclassOf<APawn> PawnToUseB;
+
+	UFUNCTION(Reliable, Client)
+	void DeterminePawnClass();
+	virtual void DeterminePawnClass_Implementation();
+
+	UFUNCTION(Reliable, Server, WithValidation)
+	virtual void ServerSetPawn(TSubclassOf<APawn> InPawnClass);
+	virtual void ServerSetPawn_Implementation(TSubclassOf<APawn> InPawnClass);
+	virtual bool ServerSetPawn_Validate(TSubclassOf<APawn> InPawnClass);
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	UFUNCTION()
 		void MoveForward(float value);
