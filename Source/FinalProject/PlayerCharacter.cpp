@@ -256,7 +256,7 @@ bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
 		return true;
 	case ECharacterActionStateEnum::JUMP:
 		// If jumping, only transition to idle check
-		if (UpdatedAction == ECharacterActionStateEnum::IDLE || UpdatedAction == ECharacterActionStateEnum::JUMP)
+		if (UpdatedAction == ECharacterActionStateEnum::IDLE || UpdatedAction == ECharacterActionStateEnum::JUMP || UpdatedAction == ECharacterActionStateEnum::MOVE)
 			return true;
 		return false;
 	case ECharacterActionStateEnum::MOVE:
