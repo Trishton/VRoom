@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "ButtonActor.h"
 //#include "PickupKey.h"
 //#include "Lever.h"
 
@@ -179,6 +180,17 @@ void APlayerCharacter::OnPickup()
 		}
 	}
 	*/
+}
+
+void APlayerCharacter::ButtonPush()
+{
+	/*TArray<AActor*> OverlappingActors;
+	GetCapsuleComponent()->GetOverlappingActors(OverlappingActors);
+	for (AActor* actor : OverlappingActors) {
+		if (actor->IsA(AButtonActor::StaticClass())) {
+			actor->
+		}
+	}*/
 }
 
 void APlayerCharacter::CrouchEnd()
