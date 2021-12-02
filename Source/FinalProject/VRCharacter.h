@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "SteamVRChaperoneComponent.h"
 #include "VRCharacter.generated.h"
 
 UCLASS()
@@ -28,9 +27,15 @@ class FINALPROJECT_API AVRCharacter : public ACharacter
 	UPROPERTY(VisibleAnywhere, Category = "VR")
 	bool bIsHoldingObjectRight;
 
+	UPROPERTY(EditDefaultsOnly, Category = "VR")
+	int TraceLength;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VR")
+	float TraceRadius;
+
 	// VR Chaperone
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
-	class USteamVRChaperoneComponent* SteamVRChaperone;
+	class USteamVRChaperoneComponent* SteamVRChaperoneComponent;
  
 	// Motion Controllers
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
@@ -39,27 +44,46 @@ class FINALPROJECT_API AVRCharacter : public ACharacter
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UMotionControllerComponent* RightHandComponent;
 
-	// Static Mesh for hands
+	// Skeletal Mesh for head
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
-	UStaticMeshComponent* LeftHandMeshComponent;
+	USkeletalMeshComponent* HeadSkeletalMeshComponent;
+
+	// Skeletal Mesh for hands
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
+	USkeletalMeshComponent* LeftHandMeshComponent;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
-	UStaticMeshComponent* RightHandMeshComponent;
+	USkeletalMeshComponent* RightHandMeshComponent;
+	
+	// Mesh for Wrists
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
+	UStaticMeshComponent* LeftControllerMeshComponent;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
+	UStaticMeshComponent* RightControllerMeshComponent;
+
+	// Wrist-Hand Constraint
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
+	class UPhysicsConstraintComponent* LeftPhysicsConstraintComponent;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
+	class UPhysicsConstraintComponent* RightPhysicsConstraintComponent;
+
+	// Hand-Item Constraint
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
+	class UPhysicsConstraintComponent* LeftGrabbingConstraintComponent;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
+	class UPhysicsConstraintComponent* RightGrabbingConstraintComponent;
 	
 	// Held Object Location Storage
-	UPROPERTY(EditDefaultsOnly, Category = "Components")
-	USceneComponent* LeftHeldObjectLocationComponent;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Components")
-	USceneComponent* RightHeldObjectLocationComponent;
-
-	UPROPERTY(EditDefaultsOnly, Category = "VR")
+	UPROPERTY(VisibleAnywhere, Category = "VR")
 	AActor* PickedUpActorLeft;
 
-	UPROPERTY(EditDefaultsOnly, Category = "VR")
+	UPROPERTY(VisibleAnywhere, Category = "VR")
 	AActor* PickedUpActorRight;
 
-	UPROPERTY(EditDefaultsOnly, Category = "VR")
+	UPROPERTY(VisibleAnywhere, Category = "VR")
 	UPrimitiveComponent* HitComponentLeft;
 
 	UPROPERTY(EditDefaultsOnly, Category = "VR")
