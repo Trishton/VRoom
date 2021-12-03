@@ -22,6 +22,9 @@ protected:
 	virtual void BeginPlay() override;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+		USceneComponent* RootSceneComponent;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 		UBoxComponent* TriggerComponent;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
