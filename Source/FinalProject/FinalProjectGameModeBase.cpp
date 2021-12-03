@@ -13,6 +13,8 @@ AFinalProjectGameModeBase::AFinalProjectGameModeBase()
 
 	static ConstructorHelpers::FObjectFinder<UClass> DesktopPawnBPClass(TEXT("Class'/Game/Blueprints/PlayerCharacterBPTemp.PlayerCharacterBPTemp_C'"));
 
+	// static ConstructorHelpers::FObjectFinder<UClass> DesktopPawnBPClass(TEXT("Class'/Game/Blueprints/PlayerCharacterBP.PlayerCharacterBP_C'"));
+
 	if (DesktopPawnBPClass.Object)
 	{
 		// Desktop Character

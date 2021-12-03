@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "ButtonActor.h"
 //#include "PickupKey.h"
 //#include "Lever.h"
 
@@ -181,6 +182,17 @@ void APlayerCharacter::OnPickup()
 	*/
 }
 
+void APlayerCharacter::ButtonPush()
+{
+	/*TArray<AActor*> OverlappingActors;
+	GetCapsuleComponent()->GetOverlappingActors(OverlappingActors);
+	for (AActor* actor : OverlappingActors) {
+		if (actor->IsA(AButtonActor::StaticClass())) {
+			actor->
+		}
+	}*/
+}
+
 void APlayerCharacter::CrouchEnd()
 {
 	if (CanPerformAction(ECharacterActionStateEnum::IDLE))
@@ -244,7 +256,7 @@ bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
 		return true;
 	case ECharacterActionStateEnum::JUMP:
 		// If jumping, only transition to idle check
-		if (UpdatedAction == ECharacterActionStateEnum::IDLE || UpdatedAction == ECharacterActionStateEnum::JUMP)
+		if (UpdatedAction == ECharacterActionStateEnum::IDLE || UpdatedAction == ECharacterActionStateEnum::JUMP || UpdatedAction == ECharacterActionStateEnum::MOVE)
 			return true;
 		return false;
 	case ECharacterActionStateEnum::MOVE:

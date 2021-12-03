@@ -96,6 +96,9 @@ public:
 	void OnPickup();
 
 	UFUNCTION(BlueprintCallable)
+		void ButtonPush();
+
+	UFUNCTION(BlueprintCallable)
 	void CrouchEnd();
 
 	UFUNCTION(BlueprintCallable)
