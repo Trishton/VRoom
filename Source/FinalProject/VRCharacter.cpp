@@ -18,8 +18,8 @@ AVRCharacter::AVRCharacter()
 
 	bIsHoldingObjectLeft = false;
 	bIsHoldingObjectRight = false;
-	TraceLength = 10;
-	TraceRadius = 10.f;
+	TraceLength = 3;
+	TraceRadius = 8.f;
 
 	// Set up origin for HUD
 	VROriginComponent = CreateDefaultSubobject<USceneComponent>(TEXT("VRCameraOrigin"));
