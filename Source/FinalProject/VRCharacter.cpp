@@ -3,8 +3,12 @@
 #include "VRCharacter.h"
 
 #include "HeadMountedDisplay.h"
+#include "HeadMountedDisplayFunctionLibrary.h"
 #include "MotionControllerComponent.h"
+#include "SteamVRChaperoneComponent.h"
+#include "PhysicsEngine/PhysicsConstraintComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 // Sets default values
 AVRCharacter::AVRCharacter()
@@ -14,39 +18,57 @@ AVRCharacter::AVRCharacter()
 
 	bIsHoldingObjectLeft = false;
 	bIsHoldingObjectRight = false;
+	TraceLength = 3;
+	TraceRadius = 8.f;
 
 	// Set up origin for HUD
 	VROriginComponent = CreateDefaultSubobject<USceneComponent>(TEXT("VRCameraOrigin"));
 	VROriginComponent->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepRelativeTransform);
 
+	// Set up Chaperone
+	SteamVRChaperoneComponent = CreateDefaultSubobject<USteamVRChaperoneComponent>(TEXT("SteamVRChaperoneComponent"));
+	
 	// Set up Camera
 	CameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("CameraComponent"));
 	CameraComponent->AttachToComponent(VROriginComponent, FAttachmentTransformRules::KeepRelativeTransform);
 
-	// TODO: Checkout visualization on motion controllers
+	// Set up Head
+	HeadSkeletalMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HeadMeshComponent"));
+	HeadSkeletalMeshComponent->AttachToComponent(CameraComponent, FAttachmentTransformRules::KeepRelativeTransform);
+	
 	// Set up Left Hand Motion Controller
 	LeftHandComponent = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("LeftHand"));
 	LeftHandComponent->SetTrackingSource(EControllerHand::Left);
 	LeftHandComponent->AttachToComponent(VROriginComponent, FAttachmentTransformRules::KeepRelativeTransform);
-	LeftHandComponent->bDisplayDeviceModel = true;
 
-	LeftHandMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftHandStaticMesh"));
+	LeftHandMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("LeftHandStaticMesh"));
 	LeftHandMeshComponent->AttachToComponent(LeftHandComponent, FAttachmentTransformRules::KeepRelativeTransform);
 
-	LeftHeldObjectLocationComponent = CreateDefaultSubobject<USceneComponent>(TEXT("LeftHeldObjectLocation"));
-	LeftHeldObjectLocationComponent->AttachToComponent(LeftHandComponent, FAttachmentTransformRules::KeepRelativeTransform);
+	LeftControllerMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftControllerMeshComponent"));
+	LeftControllerMeshComponent->AttachToComponent(LeftHandComponent, FAttachmentTransformRules::KeepRelativeTransform);
+
+	LeftPhysicsConstraintComponent = CreateDefaultSubobject<UPhysicsConstraintComponent>(TEXT("LeftPhysicsConstraintComponent"));
+	LeftPhysicsConstraintComponent->AttachToComponent(LeftControllerMeshComponent, FAttachmentTransformRules::KeepRelativeTransform);
+
+	LeftGrabbingConstraintComponent = CreateDefaultSubobject<UPhysicsConstraintComponent>(TEXT("LeftGrabbingConstraintComponent"));
+	LeftGrabbingConstraintComponent->AttachToComponent(LeftControllerMeshComponent, FAttachmentTransformRules::KeepRelativeTransform);
 	
 	// Set up Right Hand Motion Controller
 	RightHandComponent = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("RightHand"));
 	RightHandComponent->SetTrackingSource(EControllerHand::Right);
 	RightHandComponent->AttachToComponent(VROriginComponent, FAttachmentTransformRules::KeepRelativeTransform);
-	RightHandComponent->bDisplayDeviceModel = true;
 
-	RightHandMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightHandStaticMesh"));
+	RightHandMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("RightHandStaticMesh"));
 	RightHandMeshComponent->AttachToComponent(RightHandComponent, FAttachmentTransformRules::KeepRelativeTransform);
 
-	RightHeldObjectLocationComponent = CreateDefaultSubobject<USceneComponent>(TEXT("RightHeldObjectLocation"));
-	RightHeldObjectLocationComponent->AttachToComponent(RightHandComponent, FAttachmentTransformRules::KeepRelativeTransform);
+	RightControllerMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightHandMeshComponent"));
+	RightControllerMeshComponent->AttachToComponent(RightHandComponent, FAttachmentTransformRules::KeepRelativeTransform);
+
+	RightPhysicsConstraintComponent = CreateDefaultSubobject<UPhysicsConstraintComponent>(TEXT("RightPhysicsConstraintComponent"));
+	RightPhysicsConstraintComponent->AttachToComponent(RightControllerMeshComponent, FAttachmentTransformRules::KeepRelativeTransform);
+
+	RightGrabbingConstraintComponent = CreateDefaultSubobject<UPhysicsConstraintComponent>(TEXT("RightGrabbingConstraintComponent"));
+	RightGrabbingConstraintComponent->AttachToComponent(RightControllerMeshComponent, FAttachmentTransformRules::KeepRelativeTransform);
 	
 }
 
@@ -54,52 +76,55 @@ void AVRCharacter::PickUpObject(const EControllerHand Hand)
 {
 	if (Hand == EControllerHand::Left)
 	{
-		FVector Start = LeftHandComponent->GetComponentLocation();
-		FVector End = Start + LeftHandComponent->GetForwardVector() * 1000;
+		FVector Start = LeftControllerMeshComponent->GetComponentLocation();
+		FVector End = Start + LeftControllerMeshComponent->GetForwardVector() * TraceLength;
 		
 		FHitResult HitResult;
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(this);
-		
+		bool bTraceComplex = false;
+		const TArray<AActor*> ActorsToIgnore{Cast<AActor>(this)};
+		bool bIgnoreSelf = true;
 		FCollisionObjectQueryParams ObjectParams;
 		ObjectParams.AddObjectTypesToQuery(ECollisionChannel::ECC_PhysicsBody);
-		
-		bool ObjectHit = GetWorld()->LineTraceSingleByObjectType(HitResult, Start, End, ObjectParams, Params);
+		TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes{};
+		ObjectTypes.Add(TEnumAsByte<EObjectTypeQuery>(ECC_PhysicsBody));
 
+		bool ObjectHit = UKismetSystemLibrary::SphereTraceSingle(GetWorld(), Start, End, TraceRadius, UEngineTypes::ConvertToTraceType(ECC_PhysicsBody), bTraceComplex, ActorsToIgnore, EDrawDebugTrace::ForDuration, HitResult, bIgnoreSelf);
 		if (ObjectHit)
 		{
 			HitComponentLeft = HitResult.GetComponent();
 			if (HitComponentLeft->IsSimulatingPhysics())
 			{
-				PickedUpActorLeft = HitResult.GetActor();
-				HitComponentLeft->SetSimulatePhysics(false);
-				PickedUpActorLeft->AttachToComponent(LeftHeldObjectLocationComponent, FAttachmentTransformRules::SnapToTargetIncludingScale);
+				LeftGrabbingConstraintComponent->SetConstrainedComponents(LeftHandMeshComponent, TEXT("None"), HitComponentLeft, TEXT("None"));
 				bIsHoldingObjectLeft = true;
 			}
 		}
 	}
 	else if (Hand == EControllerHand::Right)
 	{
-		FVector Start = RightHandComponent->GetComponentLocation();
-		FVector End = Start + RightHandComponent->GetForwardVector() * 1000;
+		FVector Start = RightControllerMeshComponent->GetComponentLocation();
+		FVector End = Start + RightControllerMeshComponent->GetForwardVector() * TraceLength;
 		
 		FHitResult HitResult;
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(this);
-		
+		bool bTraceComplex = false;
+		const TArray<AActor*> ActorsToIgnore{Cast<AActor>(this)};
+		bool bIgnoreSelf = true;
 		FCollisionObjectQueryParams ObjectParams;
 		ObjectParams.AddObjectTypesToQuery(ECollisionChannel::ECC_PhysicsBody);
+		TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes{};
+		ObjectTypes.Add(TEnumAsByte<EObjectTypeQuery>(ECC_PhysicsBody));
 		
-		bool ObjectHit = GetWorld()->LineTraceSingleByObjectType(HitResult, Start, End, ObjectParams, Params);
+		bool ObjectHit = UKismetSystemLibrary::SphereTraceSingle(GetWorld(), Start, End, TraceRadius, UEngineTypes::ConvertToTraceType(ECC_PhysicsBody), bTraceComplex, ActorsToIgnore, EDrawDebugTrace::ForDuration, HitResult, bIgnoreSelf);
 
 		if (ObjectHit)
 		{
 			HitComponentRight = HitResult.GetComponent();
 			if (HitComponentRight->IsSimulatingPhysics())
 			{
-				PickedUpActorRight = HitResult.GetActor();
-				HitComponentRight->SetSimulatePhysics(false);
-				PickedUpActorRight->AttachToComponent(RightHeldObjectLocationComponent, FAttachmentTransformRules::SnapToTargetIncludingScale);
+				RightGrabbingConstraintComponent->SetConstrainedComponents(RightHandMeshComponent, TEXT("None"), HitComponentRight, TEXT("None"));
 				bIsHoldingObjectRight = true;
 			}
 		}
@@ -108,26 +133,16 @@ void AVRCharacter::PickUpObject(const EControllerHand Hand)
 
 void AVRCharacter::DropObject(const EControllerHand Hand)
 {
-	if (Hand == EControllerHand::Left && IsValid(PickedUpActorLeft))
+	if (Hand == EControllerHand::Left)
 	{
-		const FDetachmentTransformRules TransformRules = FDetachmentTransformRules(EDetachmentRule::KeepWorld, false);
-		PickedUpActorLeft->DetachFromActor(TransformRules);
-		if (IsValid(HitComponentLeft))
-		{
-			HitComponentLeft->SetSimulatePhysics(true);
-		}
+		LeftGrabbingConstraintComponent->BreakConstraint();
 		bIsHoldingObjectLeft = false;
 		PickedUpActorLeft = nullptr;
 		HitComponentLeft = nullptr;
 	}
-	else if (Hand == EControllerHand::Right && IsValid(PickedUpActorRight))
+	else if (Hand == EControllerHand::Right)
 	{
-		const FDetachmentTransformRules TransformRules = FDetachmentTransformRules(EDetachmentRule::KeepWorld, false);
-		PickedUpActorRight->DetachFromActor(TransformRules);
-		if (IsValid(HitComponentRight))
-		{
-			HitComponentRight->SetSimulatePhysics(true);
-		}
+		RightGrabbingConstraintComponent->BreakConstraint();
 		bIsHoldingObjectRight = false;
 		PickedUpActorRight = nullptr;
 		HitComponentRight = nullptr;
@@ -138,7 +153,17 @@ void AVRCharacter::DropObject(const EControllerHand Hand)
 void AVRCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// Set up Physics constraints
+	LeftPhysicsConstraintComponent->SetConstrainedComponents(LeftControllerMeshComponent, TEXT("None"), LeftHandMeshComponent, TEXT("None"));
+	RightPhysicsConstraintComponent->SetConstrainedComponents(RightControllerMeshComponent, TEXT("None"), RightHandMeshComponent, TEXT("None"));
+
+	// Turn on physics for hands
+	LeftHandMeshComponent->SetSimulatePhysics(true);
+	RightHandMeshComponent->SetSimulatePhysics(true);
 	
+	// Set tracking for Standing
+	UHeadMountedDisplayFunctionLibrary::SetTrackingOrigin(EHMDTrackingOrigin::Floor);
 }
 
 // Called every frame
