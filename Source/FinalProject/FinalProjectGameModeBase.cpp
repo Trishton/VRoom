@@ -11,7 +11,10 @@ AFinalProjectGameModeBase::AFinalProjectGameModeBase()
 	// A2 Character
 	PlayerControllerClass = ACustomPlayerController::StaticClass();
 
+	//uncomment to set default pawn to Desktop Player
 	static ConstructorHelpers::FObjectFinder<UClass> DesktopPawnBPClass(TEXT("Class'/Game/Blueprints/PlayerCharacterBPTemp.PlayerCharacterBPTemp_C'"));
+	//uncomment to set default pawn to VRCharacter
+	//static ConstructorHelpers::FObjectFinder<UClass> DesktopPawnBPClass(TEXT("Class'/Game/Blueprints/VRCharacterBP.VRCharacterBP_C'"));
 
 	// static ConstructorHelpers::FObjectFinder<UClass> DesktopPawnBPClass(TEXT("Class'/Game/Blueprints/PlayerCharacterBP.PlayerCharacterBP_C'"));
 
@@ -27,6 +30,6 @@ AFinalProjectGameModeBase::AFinalProjectGameModeBase()
 		// A2 Character
 		DefaultPawnClass = APlayerCharacter::StaticClass();
 	}
-
+	
 	bUseSeamlessTravel = true;
 }
