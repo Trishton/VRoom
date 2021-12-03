@@ -18,7 +18,7 @@ AVRCharacter::AVRCharacter()
 
 	bIsHoldingObjectLeft = false;
 	bIsHoldingObjectRight = false;
-	TraceLength = 15;
+	TraceLength = 10;
 	TraceRadius = 10.f;
 
 	// Set up origin for HUD
@@ -90,17 +90,12 @@ void AVRCharacter::PickUpObject(const EControllerHand Hand)
 		TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes{};
 		ObjectTypes.Add(TEnumAsByte<EObjectTypeQuery>(ECC_PhysicsBody));
 
-		// TODO: Figure out why Sphere trace is not working
-		// bool ObjectHit = UKismetSystemLibrary::SphereTraceSingleForObjects(GetWorld(), Start, End, TraceRadius, ObjectTypes, bTraceComplex, ActorsToIgnore, EDrawDebugTrace::Persistent, HitResult, bIgnoreSelf);
 		bool ObjectHit = UKismetSystemLibrary::SphereTraceSingle(GetWorld(), Start, End, TraceRadius, UEngineTypes::ConvertToTraceType(ECC_PhysicsBody), bTraceComplex, ActorsToIgnore, EDrawDebugTrace::ForDuration, HitResult, bIgnoreSelf);
-		// bool ObjectHit = GetWorld()->LineTraceSingleByObjectType(HitResult, Start, End, ObjectParams, Params);
-
 		if (ObjectHit)
 		{
 			HitComponentLeft = HitResult.GetComponent();
 			if (HitComponentLeft->IsSimulatingPhysics())
 			{
-				// HitComponentLeft->SetSimulatePhysics(false);
 				LeftGrabbingConstraintComponent->SetConstrainedComponents(LeftHandMeshComponent, TEXT("None"), HitComponentLeft, TEXT("None"));
 				bIsHoldingObjectLeft = true;
 			}
@@ -122,16 +117,13 @@ void AVRCharacter::PickUpObject(const EControllerHand Hand)
 		TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes{};
 		ObjectTypes.Add(TEnumAsByte<EObjectTypeQuery>(ECC_PhysicsBody));
 		
-		// bool ObjectHit = UKismetSystemLibrary::SphereTraceSingleForObjects(GetWorld(), Start, End, TraceRadius, ObjectTypes, bTraceComplex, ActorsToIgnore, EDrawDebugTrace::Type::None, HitResult, bIgnoreSelf);
 		bool ObjectHit = UKismetSystemLibrary::SphereTraceSingle(GetWorld(), Start, End, TraceRadius, UEngineTypes::ConvertToTraceType(ECC_PhysicsBody), bTraceComplex, ActorsToIgnore, EDrawDebugTrace::ForDuration, HitResult, bIgnoreSelf);
-		// bool ObjectHit = GetWorld()->LineTraceSingleByObjectType(HitResult, Start, End, ObjectParams, Params);
-		
+
 		if (ObjectHit)
 		{
 			HitComponentRight = HitResult.GetComponent();
 			if (HitComponentRight->IsSimulatingPhysics())
 			{
-				// HitComponentRight->SetSimulatePhysics(false);
 				RightGrabbingConstraintComponent->SetConstrainedComponents(RightHandMeshComponent, TEXT("None"), HitComponentRight, TEXT("None"));
 				bIsHoldingObjectRight = true;
 			}
@@ -144,10 +136,6 @@ void AVRCharacter::DropObject(const EControllerHand Hand)
 	if (Hand == EControllerHand::Left)
 	{
 		LeftGrabbingConstraintComponent->BreakConstraint();
-		// if (IsValid(HitComponentLeft))
-		// {
-		// 	HitComponentLeft->SetSimulatePhysics(true);
-		// }
 		bIsHoldingObjectLeft = false;
 		PickedUpActorLeft = nullptr;
 		HitComponentLeft = nullptr;
@@ -155,10 +143,6 @@ void AVRCharacter::DropObject(const EControllerHand Hand)
 	else if (Hand == EControllerHand::Right)
 	{
 		RightGrabbingConstraintComponent->BreakConstraint();
-		// if (IsValid(HitComponentRight))
-		// {
-		// 	HitComponentRight->SetSimulatePhysics(true);
-		// }
 		bIsHoldingObjectRight = false;
 		PickedUpActorRight = nullptr;
 		HitComponentRight = nullptr;
