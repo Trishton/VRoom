@@ -40,6 +40,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Custom Player Controller")
 	TSubclassOf<APawn> PawnToUseB;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Replicated)
+	bool bSpawnAsHMD;
+
 	UFUNCTION(Reliable, Client)
 	void DeterminePawnClass();
 	virtual void DeterminePawnClass_Implementation();
@@ -48,6 +51,11 @@ protected:
 	virtual void ServerSetPawn(TSubclassOf<APawn> InPawnClass);
 	virtual void ServerSetPawn_Implementation(TSubclassOf<APawn> InPawnClass);
 	virtual bool ServerSetPawn_Validate(TSubclassOf<APawn> InPawnClass);
+
+	UFUNCTION(Reliable, NetMulticast, WithValidation)
+	virtual void MulticastSetPawn(TSubclassOf<APawn> InPawnClass);
+	virtual void MulticastSetPawn_Implementation(TSubclassOf<APawn> InPawnClass);
+	virtual bool MulticastSetPawn_Validate(TSubclassOf<APawn> InPawnClass);
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	

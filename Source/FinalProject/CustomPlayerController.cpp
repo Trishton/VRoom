@@ -8,6 +8,8 @@
 #include "HeadMountedDisplayFunctionLibrary.h"
 #include "VRCharacter.h"
 #include "GameFramework/GameModeBase.h"
+#include "GameFramework/PlayerStart.h"
+#include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 
 // Sets default values
@@ -44,6 +46,7 @@ ACustomPlayerController::ACustomPlayerController()
 	// PawnToUseB = nullptr;
 	
 	bReplicates = true;
+	bSpawnAsHMD = false;
 }
 
 void ACustomPlayerController::SetupInputComponent()
@@ -88,6 +91,7 @@ void ACustomPlayerController::DeterminePawnClass_Implementation()
 	{
 		bool HMDConnected = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayConnected();
 		
+		// if (HMDConnected && bSpawnAsHMD)
 		if (HMDConnected)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to VR"));
@@ -103,6 +107,7 @@ void ACustomPlayerController::DeterminePawnClass_Implementation()
 
 void ACustomPlayerController::ServerSetPawn_Implementation(TSubclassOf<APawn> InPawnClass)
 {
+	// MulticastSetPawn(InPawnClass);
 	GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Setting to new class"));
 	
 	MyPawnClass = InPawnClass;
@@ -111,8 +116,14 @@ void ACustomPlayerController::ServerSetPawn_Implementation(TSubclassOf<APawn> In
 	APawn* PawnToDestroy = GetPawn();
 	UnPossess();
 	PawnToDestroy->Destroy();
-	ServerRestartPlayer();
-	// UnPossess();
+	TArray<AActor*> OutActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), APlayerStart::StaticClass(), OutActors);
+	FVector Location = OutActors[0]->GetActorLocation();
+	FRotator Forward = OutActors[0]->GetActorRotation();
+	
+	APawn* PawnToPossess = GetWorld()->SpawnActor<APawn>(InPawnClass, Location, Forward);
+	Possess(PawnToPossess);
+	// ServerRestartPlayer();
 	// GetWorld()->GetAuthGameMode()->RestartPlayer(this);
 }
 
@@ -121,10 +132,21 @@ bool ACustomPlayerController::ServerSetPawn_Validate(TSubclassOf<APawn> InPawnCl
 	return true;
 }
 
+void ACustomPlayerController::MulticastSetPawn_Implementation(TSubclassOf<APawn> InPawnClass)
+{
+
+}
+
+bool ACustomPlayerController::MulticastSetPawn_Validate(TSubclassOf<APawn> InPawnClass)
+{
+	return true;
+}
+
 void ACustomPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ACustomPlayerController, MyPawnClass);
+	DOREPLIFETIME(ACustomPlayerController, bSpawnAsHMD);
 }
 
 void ACustomPlayerController::MoveForward(float value)
