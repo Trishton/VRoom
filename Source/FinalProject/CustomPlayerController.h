@@ -17,6 +17,7 @@ class FINALPROJECT_API ACustomPlayerController : public APlayerController
 public:
 	ACustomPlayerController();
 
+	FORCEINLINE UClass* GetPlayerPawnClass() const { return MyPawnClass; }
 protected:
 
 	// Set up input bindings for this player controller
@@ -33,10 +34,10 @@ protected:
 	UPROPERTY(Replicated)
 	TSubclassOf<APawn> MyPawnClass;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Custom Player Controller")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Custom Player Controller")
 	TSubclassOf<APawn> PawnToUseA;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Custom Player Controller")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Custom Player Controller")
 	TSubclassOf<APawn> PawnToUseB;
 
 	UFUNCTION(Reliable, Client)

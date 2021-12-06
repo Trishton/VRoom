@@ -2,6 +2,8 @@
 
 
 #include "CustomPlayerController.h"
+
+#include "FinalProjectGameMode.h"
 #include "PlayerCharacter.h"
 #include "HeadMountedDisplayFunctionLibrary.h"
 #include "VRCharacter.h"
@@ -14,7 +16,7 @@ ACustomPlayerController::ACustomPlayerController()
 	// Set pawnA to VR Character
 	static ConstructorHelpers::FObjectFinder<UClass> VRPawnBPClass(
 		TEXT("Class'/Game/Blueprints/VRCharacterBP.VRCharacterBP_C'"));
-
+	
 	if (VRPawnBPClass.Object)
 	{
 		// VR Character BP
@@ -24,11 +26,11 @@ ACustomPlayerController::ACustomPlayerController()
 	{
 		PawnToUseA = AVRCharacter::StaticClass();
 	}
-
+	
 	
 	// Set Pawn B to Desktop Player
 	static ConstructorHelpers::FObjectFinder<UClass> DesktopPawnBPClass(TEXT("Class'/Game/Blueprints/PlayerCharacterBPTemp.PlayerCharacterBPTemp_C'"));
-
+	
 	if (DesktopPawnBPClass.Object)
 	{
 		// Desktop Character BP
@@ -38,7 +40,9 @@ ACustomPlayerController::ACustomPlayerController()
 	{
 		PawnToUseB = APlayerCharacter::StaticClass();
 	}
-
+	// PawnToUseA = nullptr;
+	// PawnToUseB = nullptr;
+	
 	bReplicates = true;
 }
 
@@ -80,17 +84,20 @@ void ACustomPlayerController::BeginPlay()
 
 void ACustomPlayerController::DeterminePawnClass_Implementation()
 {
-	bool HMDConnected = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayConnected();
-
-	if (HMDConnected)
+	if (IsLocalController())
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to VR"));
-		ServerSetPawn(PawnToUseA); // Set to VR
-	}
-	else
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to Desktop"));
-		ServerSetPawn(PawnToUseB); // Set to Desktop
+		bool HMDConnected = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayConnected();
+		
+		if (HMDConnected)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to VR"));
+			ServerSetPawn(PawnToUseA); // Set to VR
+		}
+		else
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to Desktop"));
+			ServerSetPawn(PawnToUseB); // Set to Desktop
+		}
 	}
 }
 
@@ -101,7 +108,11 @@ void ACustomPlayerController::ServerSetPawn_Implementation(TSubclassOf<APawn> In
 	MyPawnClass = InPawnClass;
 	
 	// Set Pawn Class on Server
+	APawn* PawnToDestroy = GetPawn();
+	UnPossess();
+	PawnToDestroy->Destroy();
 	ServerRestartPlayer();
+	// UnPossess();
 	// GetWorld()->GetAuthGameMode()->RestartPlayer(this);
 }
 
