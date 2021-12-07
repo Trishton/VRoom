@@ -2,10 +2,16 @@
 
 
 #include "CustomPlayerController.h"
+
+#include "DesktopPlayerStart.h"
+#include "FinalProjectGameMode.h"
 #include "PlayerCharacter.h"
 #include "HeadMountedDisplayFunctionLibrary.h"
 #include "VRCharacter.h"
+#include "VRPlayerStart.h"
 #include "GameFramework/GameModeBase.h"
+#include "GameFramework/PlayerStart.h"
+#include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 
 // Sets default values
@@ -14,7 +20,7 @@ ACustomPlayerController::ACustomPlayerController()
 	// Set pawnA to VR Character
 	static ConstructorHelpers::FObjectFinder<UClass> VRPawnBPClass(
 		TEXT("Class'/Game/Blueprints/VRCharacterBP.VRCharacterBP_C'"));
-
+	
 	if (VRPawnBPClass.Object)
 	{
 		// VR Character BP
@@ -24,11 +30,11 @@ ACustomPlayerController::ACustomPlayerController()
 	{
 		PawnToUseA = AVRCharacter::StaticClass();
 	}
-
+	
 	
 	// Set Pawn B to Desktop Player
 	static ConstructorHelpers::FObjectFinder<UClass> DesktopPawnBPClass(TEXT("Class'/Game/Blueprints/PlayerCharacterBPTemp.PlayerCharacterBPTemp_C'"));
-
+	
 	if (DesktopPawnBPClass.Object)
 	{
 		// Desktop Character BP
@@ -38,8 +44,11 @@ ACustomPlayerController::ACustomPlayerController()
 	{
 		PawnToUseB = APlayerCharacter::StaticClass();
 	}
-
+	// PawnToUseA = nullptr;
+	// PawnToUseB = nullptr;
+	
 	bReplicates = true;
+	bSpawnAsHMD = false;
 }
 
 void ACustomPlayerController::SetupInputComponent()
@@ -80,28 +89,60 @@ void ACustomPlayerController::BeginPlay()
 
 void ACustomPlayerController::DeterminePawnClass_Implementation()
 {
-	bool HMDConnected = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayConnected();
-
-	if (HMDConnected)
+	if (IsLocalController())
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to VR"));
-		ServerSetPawn(PawnToUseA); // Set to VR
-	}
-	else
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to Desktop"));
-		ServerSetPawn(PawnToUseB); // Set to Desktop
+		bool HMDConnected = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayConnected();
+		
+		// if (HMDConnected && bSpawnAsHMD)
+		if (HMDConnected)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to VR"));
+			ServerSetPawn(PawnToUseA); // Set to VR
+		}
+		else
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to Desktop"));
+			ServerSetPawn(PawnToUseB); // Set to Desktop
+		}
 	}
 }
 
 void ACustomPlayerController::ServerSetPawn_Implementation(TSubclassOf<APawn> InPawnClass)
 {
+	// MulticastSetPawn(InPawnClass);
 	GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Setting to new class"));
 	
 	MyPawnClass = InPawnClass;
 	
 	// Set Pawn Class on Server
-	ServerRestartPlayer();
+	APawn* PawnToDestroy = GetPawn();
+	UnPossess();
+	PawnToDestroy->Destroy();
+	TArray<AActor*> OutActors;
+	if (Cast<AVRCharacter>(InPawnClass))
+	{
+		// Get VR Player Starts
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AVRPlayerStart::StaticClass(), OutActors);
+	}
+	else
+	{
+		// Get Desktop Player Starts
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), ADesktopPlayerStart::StaticClass(), OutActors);
+	}
+	
+	if (OutActors.Num() == 0)
+	{
+		// Couldn't find any other player starts, so get all player starts
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), APlayerStart::StaticClass(), OutActors);
+	}
+
+	const int index = FMath::RandRange(0, OutActors.Num() - 1);
+	const FVector Location = OutActors[index]->GetActorLocation();
+	const FRotator Forward = OutActors[index]->GetActorRotation();
+	
+	APawn* PawnToPossess = GetWorld()->SpawnActor<APawn>(InPawnClass, Location, Forward);
+	Possess(PawnToPossess);
+	// ServerRestartPlayer();
 	// GetWorld()->GetAuthGameMode()->RestartPlayer(this);
 }
 
@@ -110,10 +151,21 @@ bool ACustomPlayerController::ServerSetPawn_Validate(TSubclassOf<APawn> InPawnCl
 	return true;
 }
 
+void ACustomPlayerController::MulticastSetPawn_Implementation(TSubclassOf<APawn> InPawnClass)
+{
+
+}
+
+bool ACustomPlayerController::MulticastSetPawn_Validate(TSubclassOf<APawn> InPawnClass)
+{
+	return true;
+}
+
 void ACustomPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ACustomPlayerController, MyPawnClass);
+	DOREPLIFETIME(ACustomPlayerController, bSpawnAsHMD);
 }
 
 void ACustomPlayerController::MoveForward(float value)

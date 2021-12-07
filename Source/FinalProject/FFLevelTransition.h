@@ -27,10 +27,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 		UBoxComponent* TriggerComponent;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-		FName MapToLoad;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 		FString MapURL;
 
 	UFUNCTION()

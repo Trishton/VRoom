@@ -16,4 +16,7 @@ class FINALPROJECT_API AFinalProjectGameModeBase : public AGameModeBase
 
 public:
 	AFinalProjectGameModeBase();
+
+protected:
+	virtual void BeginPlay() override;
 };

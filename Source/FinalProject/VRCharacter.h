@@ -11,13 +11,13 @@ class FINALPROJECT_API AVRCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
-	UPROPERTY(VisibleAnywhere, Category = "Components")
+	UPROPERTY(VisibleAnywhere, Replicated, Category = "Components")
 	class UCameraComponent* CameraComponent;
- 
+
 	// Component to specify origin for the HMD
-	UPROPERTY(VisibleAnywhere, Category = "Components")
+	UPROPERTY(VisibleAnywhere, Replicated, Category = "Components")
 	USceneComponent* VROriginComponent;
- 
+
 	UPROPERTY(EditDefaultsOnly, Category = "VR")
 	bool bPositionalHeadTracking;
 
@@ -33,14 +33,14 @@ class FINALPROJECT_API AVRCharacter : public ACharacter
 	UPROPERTY(EditDefaultsOnly, Category = "VR")
 	float TraceRadius;
 
-	// VR Chaperone
+	// VR Chaperone - Might not need
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class USteamVRChaperoneComponent* SteamVRChaperoneComponent;
- 
+
 	// Motion Controllers
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UMotionControllerComponent* LeftHandComponent;
- 
+
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UMotionControllerComponent* RightHandComponent;
 
@@ -54,7 +54,7 @@ class FINALPROJECT_API AVRCharacter : public ACharacter
 
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	USkeletalMeshComponent* RightHandMeshComponent;
-	
+
 	// Mesh for Wrists
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	UStaticMeshComponent* LeftControllerMeshComponent;
@@ -75,20 +75,20 @@ class FINALPROJECT_API AVRCharacter : public ACharacter
 
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UPhysicsConstraintComponent* RightGrabbingConstraintComponent;
-	
+
 	// Held Object Location Storage
-	UPROPERTY(VisibleAnywhere, Category = "VR")
+	UPROPERTY(VisibleAnywhere, Replicated, Category = "VR")
 	AActor* PickedUpActorLeft;
 
-	UPROPERTY(VisibleAnywhere, Category = "VR")
+	UPROPERTY(VisibleAnywhere, Replicated, Category = "VR")
 	AActor* PickedUpActorRight;
 
-	UPROPERTY(VisibleAnywhere, Category = "VR")
+	UPROPERTY(VisibleAnywhere, Replicated, Category = "VR")
 	UPrimitiveComponent* HitComponentLeft;
 
-	UPROPERTY(EditDefaultsOnly, Category = "VR")
+	UPROPERTY(EditDefaultsOnly, Replicated, Category = "VR")
 	UPrimitiveComponent* HitComponentRight;
-	
+
 public:
 	// Sets default values for this character's properties
 	AVRCharacter();
@@ -105,11 +105,12 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-public:	
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
 };
