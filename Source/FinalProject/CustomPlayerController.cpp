@@ -70,7 +70,6 @@ void ACustomPlayerController::SetupInputComponent()
 	InputComponent->BindAction("Interact", IE_Pressed, this, &ACustomPlayerController::Interact);
 	InputComponent->BindAction("Crouch", IE_Pressed, this, &ACustomPlayerController::Crouch);
 	InputComponent->BindAction("Crouch", IE_Released, this, &ACustomPlayerController::EndCrouch);
-	InputComponent->BindAction("RunToggle", IE_Pressed, this, &ACustomPlayerController::RunToggle);
 	InputComponent->BindAction("Pickup", IE_Pressed, this, &ACustomPlayerController::Pickup);
 
 	InputComponent->BindAction("GrabRight", IE_Pressed, this, &ACustomPlayerController::PickUpRight);
@@ -257,15 +256,6 @@ void ACustomPlayerController::Interact()
 		character->Interact(InteractTimeout);
 		GetWorldTimerManager().SetTimer(InteractTimerHandle, character, &APlayerCharacter::InteractionEnded,
 		                                InteractTimeout, false);
-	}
-}
-
-void ACustomPlayerController::RunToggle()
-{
-	APlayerCharacter* character = Cast<APlayerCharacter>(this->GetCharacter());
-	if (character)
-	{
-		character->SprintToggle();
 	}
 }
 

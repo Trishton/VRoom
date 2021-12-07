@@ -23,7 +23,6 @@ APlayerCharacter::APlayerCharacter()
 	// set our turn rates for input
 	BaseTurnRate = 45.f;
 	BaseLookUpRate = 45.f;
-	bSprintEnabled = true;
 	RunningSpeed = 600.f;
 	WalkingSpeed = 200.f;
 
@@ -133,19 +132,6 @@ void APlayerCharacter::JumpBegin()
 	}
 }
 
-void APlayerCharacter::SprintToggle()
-{
-	bSprintEnabled = !bSprintEnabled;
-	if (bSprintEnabled)
-	{
-		GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
-	}
-	else
-	{
-		GetCharacterMovement()->MaxWalkSpeed = WalkingSpeed;
-	}
-}
-
 void APlayerCharacter::CrouchBegin()
 {
 	if (CanPerformAction(ECharacterActionStateEnum::CROUCH))
@@ -153,34 +139,6 @@ void APlayerCharacter::CrouchBegin()
 		Crouch();
 		UpdateAction(ECharacterActionStateEnum::CROUCH);
 	}
-}
-
-
-void APlayerCharacter::OnPickup()
-{
-	/*
-	TArray<AActor*> OverlappingActors;
-	GetCapsuleComponent()->GetOverlappingActors(OverlappingActors);
-	for (AActor* actor : OverlappingActors) {
-		if (actor->IsA(APickupKey::StaticClass())) {
-			CurrentItem = Cast<APickupKey>(actor);
-		}
-	}
-	if (CurrentItem)
-	{
-		if (CanPerformAction(ECharacterActionStateEnum::PICKUP))
-		{
-			UpdateAction(ECharacterActionStateEnum::PICKUP);
-			bHoldingItem = !bHoldingItem;
-			CurrentItem->Pickup();
-
-			if (!bHoldingItem)
-			{
-				CurrentItem = nullptr;
-			}
-		}
-	}
-	*/
 }
 
 void APlayerCharacter::ButtonPush()
@@ -215,34 +173,6 @@ void APlayerCharacter::BeginPlay()
 	Super::BeginPlay();
 }
 
-// If a lever is around character, update state
-void APlayerCharacter::PullLever(float InteractTimeout)
-{
-	/*
-	TArray<AActor*> OverlappingActors;
-	ALever * Lever = nullptr;
-	GetCapsuleComponent()->GetOverlappingActors(OverlappingActors);
-	for (AActor* actor : OverlappingActors)
-	{
-		if (actor->IsA(ALever::StaticClass()))
-		{
-			Lever = Cast<ALever>(actor);
-			break;
-		}
-	}
-
-	if (Lever)
-	{
-		if (!Lever->activated && CanPerformAction(ECharacterActionStateEnum::PULLING))
-		{
-			UpdateAction(ECharacterActionStateEnum::PULLING);
-			FTimerHandle InteractTimerHandle;
-			GetWorldTimerManager().SetTimer(InteractTimerHandle, Lever, &ALever::PlayerEnter, InteractTimeout, false);
-		}
-	}
-	*/
-}
-
 void APlayerCharacter::InteractionEnded()
 {
 	UpdateAction(ECharacterActionStateEnum::IDLE);
@@ -265,7 +195,6 @@ bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
 		return true;
 	case ECharacterActionStateEnum::CROUCH:
 		// If crouching, transition to any state except jumping
-		GEngine->AddOnScreenDebugMessage(-1, 1.f, FColor::Red, TEXT("jump"));
 		if (UpdatedAction == ECharacterActionStateEnum::JUMP)
 			return false;
 		return true;
