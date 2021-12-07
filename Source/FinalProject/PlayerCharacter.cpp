@@ -129,6 +129,7 @@ void APlayerCharacter::JumpBegin()
 	{
 		Jump();
 		UpdateAction(ECharacterActionStateEnum::JUMP);
+		
 	}
 }
 
@@ -261,11 +262,10 @@ bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
 		return false;
 	case ECharacterActionStateEnum::MOVE:
 		// If moving, transition to any state except Pickup or Pulling
-		if (UpdatedAction == ECharacterActionStateEnum::PICKUP || UpdatedAction == ECharacterActionStateEnum::PULLING)
-			return false;
 		return true;
 	case ECharacterActionStateEnum::CROUCH:
 		// If crouching, transition to any state except jumping
+		GEngine->AddOnScreenDebugMessage(-1, 1.f, FColor::Red, TEXT("jump"));
 		if (UpdatedAction == ECharacterActionStateEnum::JUMP)
 			return false;
 		return true;
