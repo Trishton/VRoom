@@ -34,46 +34,46 @@ class FINALPROJECT_API AVRCharacter : public ACharacter
 	float TraceRadius;
 
 	// VR Chaperone - Might not need
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class USteamVRChaperoneComponent* SteamVRChaperoneComponent;
 
 	// Motion Controllers
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UMotionControllerComponent* LeftHandComponent;
 
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UMotionControllerComponent* RightHandComponent;
 
 	// Skeletal Mesh for head
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	USkeletalMeshComponent* HeadSkeletalMeshComponent;
 
 	// Skeletal Mesh for hands
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	USkeletalMeshComponent* LeftHandMeshComponent;
 
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	USkeletalMeshComponent* RightHandMeshComponent;
 
 	// Mesh for Wrists
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	UStaticMeshComponent* LeftControllerMeshComponent;
 
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	UStaticMeshComponent* RightControllerMeshComponent;
 
 	// Wrist-Hand Constraint
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UPhysicsConstraintComponent* LeftPhysicsConstraintComponent;
 
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UPhysicsConstraintComponent* RightPhysicsConstraintComponent;
 
 	// Hand-Item Constraint
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UPhysicsConstraintComponent* LeftGrabbingConstraintComponent;
 
-	UPROPERTY(EditDefaultsOnly, Replicated, Category = "Components")
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class UPhysicsConstraintComponent* RightGrabbingConstraintComponent;
 
 	// Held Object Location Storage

@@ -3,10 +3,12 @@
 
 #include "CustomPlayerController.h"
 
+#include "DesktopPlayerStart.h"
 #include "FinalProjectGameMode.h"
 #include "PlayerCharacter.h"
 #include "HeadMountedDisplayFunctionLibrary.h"
 #include "VRCharacter.h"
+#include "VRPlayerStart.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
@@ -117,9 +119,26 @@ void ACustomPlayerController::ServerSetPawn_Implementation(TSubclassOf<APawn> In
 	UnPossess();
 	PawnToDestroy->Destroy();
 	TArray<AActor*> OutActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), APlayerStart::StaticClass(), OutActors);
-	FVector Location = OutActors[0]->GetActorLocation();
-	FRotator Forward = OutActors[0]->GetActorRotation();
+	if (Cast<AVRCharacter>(InPawnClass))
+	{
+		// Get VR Player Starts
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AVRPlayerStart::StaticClass(), OutActors);
+	}
+	else
+	{
+		// Get Desktop Player Starts
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), ADesktopPlayerStart::StaticClass(), OutActors);
+	}
+	
+	if (OutActors.Num() == 0)
+	{
+		// Couldn't find any other player starts, so get all player starts
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), APlayerStart::StaticClass(), OutActors);
+	}
+
+	const int index = FMath::RandRange(0, OutActors.Num() - 1);
+	const FVector Location = OutActors[index]->GetActorLocation();
+	const FRotator Forward = OutActors[index]->GetActorRotation();
 	
 	APawn* PawnToPossess = GetWorld()->SpawnActor<APawn>(InPawnClass, Location, Forward);
 	Possess(PawnToPossess);

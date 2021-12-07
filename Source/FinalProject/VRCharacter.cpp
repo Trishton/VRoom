@@ -211,20 +211,20 @@ void AVRCharacter::BeginPlay()
 void AVRCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(AVRCharacter, CameraComponent);
-	DOREPLIFETIME(AVRCharacter, VROriginComponent);
-	DOREPLIFETIME(AVRCharacter, SteamVRChaperoneComponent);
-	DOREPLIFETIME(AVRCharacter, LeftHandComponent);
-	DOREPLIFETIME(AVRCharacter, RightHandComponent);
-	DOREPLIFETIME(AVRCharacter, HeadSkeletalMeshComponent);
-	DOREPLIFETIME(AVRCharacter, LeftHandMeshComponent);
-	DOREPLIFETIME(AVRCharacter, RightHandMeshComponent);
-	DOREPLIFETIME(AVRCharacter, LeftControllerMeshComponent);
-	DOREPLIFETIME(AVRCharacter, RightControllerMeshComponent);
-	DOREPLIFETIME(AVRCharacter, LeftPhysicsConstraintComponent);
-	DOREPLIFETIME(AVRCharacter, RightPhysicsConstraintComponent);
-	DOREPLIFETIME(AVRCharacter, LeftGrabbingConstraintComponent);
-	DOREPLIFETIME(AVRCharacter, RightGrabbingConstraintComponent);
+	// DOREPLIFETIME(AVRCharacter, CameraComponent);
+	// DOREPLIFETIME(AVRCharacter, VROriginComponent);
+	// DOREPLIFETIME(AVRCharacter, SteamVRChaperoneComponent);
+	// DOREPLIFETIME(AVRCharacter, LeftHandComponent);
+	// DOREPLIFETIME(AVRCharacter, RightHandComponent);
+	// DOREPLIFETIME(AVRCharacter, HeadSkeletalMeshComponent);
+	// DOREPLIFETIME(AVRCharacter, LeftHandMeshComponent);
+	// DOREPLIFETIME(AVRCharacter, RightHandMeshComponent);
+	// DOREPLIFETIME(AVRCharacter, LeftControllerMeshComponent);
+	// DOREPLIFETIME(AVRCharacter, RightControllerMeshComponent);
+	// DOREPLIFETIME(AVRCharacter, LeftPhysicsConstraintComponent);
+	// DOREPLIFETIME(AVRCharacter, RightPhysicsConstraintComponent);
+	// DOREPLIFETIME(AVRCharacter, LeftGrabbingConstraintComponent);
+	// DOREPLIFETIME(AVRCharacter, RightGrabbingConstraintComponent);
 	DOREPLIFETIME(AVRCharacter, PickedUpActorLeft);
 	DOREPLIFETIME(AVRCharacter, PickedUpActorRight);
 	DOREPLIFETIME(AVRCharacter, HitComponentLeft);
