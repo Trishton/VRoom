@@ -65,17 +65,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
 	float WalkingSpeed;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Gameplay)
-	bool bSprintEnabled;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
+		float JumpZVelocity;
 
 	UFUNCTION(BlueprintCallable)
 	void Move(float value);
 
 	UFUNCTION(BlueprintCallable)
 	void Strafe(float value);
-
-	UFUNCTION(BlueprintCallable)
-	void SprintToggle();
 
 	UFUNCTION(BlueprintCallable)
 	void Turn(float value);
@@ -93,9 +90,6 @@ public:
 	void CrouchBegin();
 
 	UFUNCTION(BlueprintCallable)
-	void OnPickup();
-
-	UFUNCTION(BlueprintCallable)
 		void ButtonPush();
 
 	UFUNCTION(BlueprintCallable)
@@ -104,8 +98,16 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void Interact(float InteractTimeout);
 
+	UFUNCTION(BlueprintCallable)
+		void ConsumePowerUp();
+
 	UFUNCTION()
 	void InteractionEnded();
+
+	UFUNCTION()
+	void PowerUpEnded();
+
+	FTimerHandle PowerUpTimerHandle;
 
 protected:
 	// Called when the game starts or when spawned
@@ -119,9 +121,6 @@ protected:
 
 	UFUNCTION(BlueprintCallable)
 	void ApplyStrafe(float Value);
-
-	UFUNCTION(BlueprintCallable)
-	void PullLever(float InteractTimeout);
 
 	UFUNCTION(BlueprintCallable)
 	bool CanPerformAction(ECharacterActionStateEnum UpdatedAction);

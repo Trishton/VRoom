@@ -81,8 +81,6 @@ protected:
 	UFUNCTION()
 		void Interact();
 	UFUNCTION()
-		void RunToggle();
-	UFUNCTION()
 		void Pickup();
 
 	UFUNCTION()

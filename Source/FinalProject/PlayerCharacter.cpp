@@ -8,8 +8,9 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "ButtonActor.h"
-//#include "PickupKey.h"
-//#include "Lever.h"
+#include "PowerUpSpeedActor.h"
+#include "PowerUpHighJumpActor.h"
+#include "PowerUpMaxJumpActor.h"
 
 // Sets default values
 APlayerCharacter::APlayerCharacter()
@@ -23,9 +24,9 @@ APlayerCharacter::APlayerCharacter()
 	// set our turn rates for input
 	BaseTurnRate = 45.f;
 	BaseLookUpRate = 45.f;
-	bSprintEnabled = true;
 	RunningSpeed = 600.f;
 	WalkingSpeed = 200.f;
+	JumpZVelocity = 600.f;
 
 	// Don't rotate when the controller rotates. Let that just affect the camera.
 	bUseControllerRotationPitch = false;
@@ -35,8 +36,8 @@ APlayerCharacter::APlayerCharacter()
 	// Configure character movement
 	GetCharacterMovement()->bOrientRotationToMovement = true; // Character moves in the direction of input...	
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f); // ...at this rotation rate
-	GetCharacterMovement()->JumpZVelocity = 600.f;
-	GetCharacterMovement()->AirControl = 0.2f;
+	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
+	GetCharacterMovement()->AirControl = 0.5f;
 	GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
 	GetCharacterMovement()->MaxWalkSpeedCrouched = WalkingSpeed;
 
@@ -129,19 +130,7 @@ void APlayerCharacter::JumpBegin()
 	{
 		Jump();
 		UpdateAction(ECharacterActionStateEnum::JUMP);
-	}
-}
-
-void APlayerCharacter::SprintToggle()
-{
-	bSprintEnabled = !bSprintEnabled;
-	if (bSprintEnabled)
-	{
-		GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
-	}
-	else
-	{
-		GetCharacterMovement()->MaxWalkSpeed = WalkingSpeed;
+		
 	}
 }
 
@@ -152,34 +141,6 @@ void APlayerCharacter::CrouchBegin()
 		Crouch();
 		UpdateAction(ECharacterActionStateEnum::CROUCH);
 	}
-}
-
-
-void APlayerCharacter::OnPickup()
-{
-	/*
-	TArray<AActor*> OverlappingActors;
-	GetCapsuleComponent()->GetOverlappingActors(OverlappingActors);
-	for (AActor* actor : OverlappingActors) {
-		if (actor->IsA(APickupKey::StaticClass())) {
-			CurrentItem = Cast<APickupKey>(actor);
-		}
-	}
-	if (CurrentItem)
-	{
-		if (CanPerformAction(ECharacterActionStateEnum::PICKUP))
-		{
-			UpdateAction(ECharacterActionStateEnum::PICKUP);
-			bHoldingItem = !bHoldingItem;
-			CurrentItem->Pickup();
-
-			if (!bHoldingItem)
-			{
-				CurrentItem = nullptr;
-			}
-		}
-	}
-	*/
 }
 
 void APlayerCharacter::ButtonPush()
@@ -208,43 +169,62 @@ void APlayerCharacter::Interact(float InteractTimeout)
 	//PullLever(InteractTimeout);
 }
 
+void APlayerCharacter::ConsumePowerUp()
+{
+	TArray<AActor*> OverlappingActors;
+	GetCapsuleComponent()->GetOverlappingActors(OverlappingActors);
+	for (AActor* actor : OverlappingActors) {
+		if (actor->IsA(APowerUpSpeedActor::StaticClass())) {
+			if (RunningSpeed == 600.f) {
+				actor->Destroy();
+				RunningSpeed = RunningSpeed + 400.f;
+				GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
+				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+			}
+		}
+		else if (actor->IsA(APowerUpHighJumpActor::StaticClass())) {
+			if (JumpZVelocity == 600.f) {
+				actor->Destroy();
+				JumpZVelocity = JumpZVelocity + 300.f;
+				GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
+				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+			}
+		}
+		else if (actor->IsA(APowerUpMaxJumpActor::StaticClass())) {
+			if (JumpMaxCount == 2) {
+				actor->Destroy();
+				JumpMaxCount = 3;
+				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+			}
+		}
+	}
+}
+
 // Called when the game starts or when spawned
 void APlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 }
 
-// If a lever is around character, update state
-void APlayerCharacter::PullLever(float InteractTimeout)
-{
-	/*
-	TArray<AActor*> OverlappingActors;
-	ALever * Lever = nullptr;
-	GetCapsuleComponent()->GetOverlappingActors(OverlappingActors);
-	for (AActor* actor : OverlappingActors)
-	{
-		if (actor->IsA(ALever::StaticClass()))
-		{
-			Lever = Cast<ALever>(actor);
-			break;
-		}
-	}
-
-	if (Lever)
-	{
-		if (!Lever->activated && CanPerformAction(ECharacterActionStateEnum::PULLING))
-		{
-			UpdateAction(ECharacterActionStateEnum::PULLING);
-			FTimerHandle InteractTimerHandle;
-			GetWorldTimerManager().SetTimer(InteractTimerHandle, Lever, &ALever::PlayerEnter, InteractTimeout, false);
-		}
-	}
-	*/
-}
-
 void APlayerCharacter::InteractionEnded()
 {
 	UpdateAction(ECharacterActionStateEnum::IDLE);
+}
+
+void APlayerCharacter::PowerUpEnded()
+{
+	if (RunningSpeed != 600.f) {
+		RunningSpeed = 600.f;
+		GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
+	}
+	else if (JumpZVelocity != 600.f) {
+		JumpZVelocity = 600.f;
+		GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
+	}
+	else if (JumpMaxCount != 2) {
+		JumpMaxCount = 2;
+	}
+	
 }
 
 bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
@@ -261,8 +241,6 @@ bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
 		return false;
 	case ECharacterActionStateEnum::MOVE:
 		// If moving, transition to any state except Pickup or Pulling
-		if (UpdatedAction == ECharacterActionStateEnum::PICKUP || UpdatedAction == ECharacterActionStateEnum::PULLING)
-			return false;
 		return true;
 	case ECharacterActionStateEnum::CROUCH:
 		// If crouching, transition to any state except jumping
@@ -317,4 +295,5 @@ void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	ConsumePowerUp();
 }
