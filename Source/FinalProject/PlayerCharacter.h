@@ -65,6 +65,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
 	float WalkingSpeed;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
+		float JumpZVelocity;
+
 	UFUNCTION(BlueprintCallable)
 	void Move(float value);
 
@@ -95,8 +98,16 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void Interact(float InteractTimeout);
 
+	UFUNCTION(BlueprintCallable)
+		void ConsumePowerUp();
+
 	UFUNCTION()
 	void InteractionEnded();
+
+	UFUNCTION()
+	void PowerUpEnded();
+
+	FTimerHandle PowerUpTimerHandle;
 
 protected:
 	// Called when the game starts or when spawned

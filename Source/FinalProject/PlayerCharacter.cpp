@@ -8,8 +8,9 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "ButtonActor.h"
-//#include "PickupKey.h"
-//#include "Lever.h"
+#include "PowerUpSpeedActor.h"
+#include "PowerUpHighJumpActor.h"
+#include "PowerUpMaxJumpActor.h"
 
 // Sets default values
 APlayerCharacter::APlayerCharacter()
@@ -25,6 +26,7 @@ APlayerCharacter::APlayerCharacter()
 	BaseLookUpRate = 45.f;
 	RunningSpeed = 600.f;
 	WalkingSpeed = 200.f;
+	JumpZVelocity = 600.f;
 
 	// Don't rotate when the controller rotates. Let that just affect the camera.
 	bUseControllerRotationPitch = false;
@@ -34,8 +36,8 @@ APlayerCharacter::APlayerCharacter()
 	// Configure character movement
 	GetCharacterMovement()->bOrientRotationToMovement = true; // Character moves in the direction of input...	
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f); // ...at this rotation rate
-	GetCharacterMovement()->JumpZVelocity = 600.f;
-	GetCharacterMovement()->AirControl = 0.2f;
+	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
+	GetCharacterMovement()->AirControl = 0.5f;
 	GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
 	GetCharacterMovement()->MaxWalkSpeedCrouched = WalkingSpeed;
 
@@ -167,6 +169,37 @@ void APlayerCharacter::Interact(float InteractTimeout)
 	//PullLever(InteractTimeout);
 }
 
+void APlayerCharacter::ConsumePowerUp()
+{
+	TArray<AActor*> OverlappingActors;
+	GetCapsuleComponent()->GetOverlappingActors(OverlappingActors);
+	for (AActor* actor : OverlappingActors) {
+		if (actor->IsA(APowerUpSpeedActor::StaticClass())) {
+			if (RunningSpeed == 600.f) {
+				actor->Destroy();
+				RunningSpeed = RunningSpeed + 400.f;
+				GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
+				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+			}
+		}
+		else if (actor->IsA(APowerUpHighJumpActor::StaticClass())) {
+			if (JumpZVelocity == 600.f) {
+				actor->Destroy();
+				JumpZVelocity = JumpZVelocity + 300.f;
+				GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
+				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+			}
+		}
+		else if (actor->IsA(APowerUpMaxJumpActor::StaticClass())) {
+			if (JumpMaxCount == 2) {
+				actor->Destroy();
+				JumpMaxCount = 3;
+				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+			}
+		}
+	}
+}
+
 // Called when the game starts or when spawned
 void APlayerCharacter::BeginPlay()
 {
@@ -176,6 +209,22 @@ void APlayerCharacter::BeginPlay()
 void APlayerCharacter::InteractionEnded()
 {
 	UpdateAction(ECharacterActionStateEnum::IDLE);
+}
+
+void APlayerCharacter::PowerUpEnded()
+{
+	if (RunningSpeed != 600.f) {
+		RunningSpeed = 600.f;
+		GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
+	}
+	else if (JumpZVelocity != 600.f) {
+		JumpZVelocity = 600.f;
+		GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
+	}
+	else if (JumpMaxCount != 2) {
+		JumpMaxCount = 2;
+	}
+	
 }
 
 bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
@@ -246,4 +295,5 @@ void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	ConsumePowerUp();
 }
