@@ -34,10 +34,6 @@ APlayerCharacter::APlayerCharacter()
 	WalkingSpeed = 200.f;
 	JumpZVelocity = 600.f;
 
-	// Timer
-	Minutes = 1.f;
-	Seconds = 30.f;
-
 	// Don't rotate when the controller rotates. Let that just affect the camera.
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
@@ -219,6 +215,18 @@ void APlayerCharacter::ConsumePowerUp()
 void APlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	FString pie_name = "UEDPIE_0_Level1VR";
+	FString actual_name = "Level1VR"; 
+
+	if (GetWorld()->GetMapName() == "UEDPIE_0_Level2VR" || GetWorld()->GetMapName() == "Level2VR") {
+		Minutes = 2.f;
+		Seconds = 5.f;
+	}
+	else if (GetWorld()->GetMapName() == "UEDPIE_0_Level1VR" || GetWorld()->GetMapName() == "Level1VR") {
+		Minutes = 1.f;
+		Seconds = 35.f;
+	}
 
 	bStunned = true;
 	GetWorldTimerManager().SetTimer(StunTimerHandle, this, &APlayerCharacter::StunEnded, 5.f, false);
