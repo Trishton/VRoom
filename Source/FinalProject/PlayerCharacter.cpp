@@ -219,6 +219,9 @@ void APlayerCharacter::ConsumePowerUp()
 void APlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	bStunned = true;
+	GetWorldTimerManager().SetTimer(StunTimerHandle, this, &APlayerCharacter::StunEnded, 5.f, false);
 }
 
 void APlayerCharacter::InteractionEnded()
