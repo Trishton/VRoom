@@ -62,6 +62,8 @@ void ACustomPlayerController::SetupInputComponent()
 	InputComponent->BindAxis("MoveRight", this, &ACustomPlayerController::MoveRight);
 	InputComponent->BindAxis("LookUp", this, &ACustomPlayerController::LookUp);
 	InputComponent->BindAxis("Turn", this, &ACustomPlayerController::Turn);
+	InputComponent->BindAxis("GrabAxisLeft", this, &ACustomPlayerController::GrabAxisLeft);
+	InputComponent->BindAxis("GrabAxisLeft", this, &ACustomPlayerController::GrabAxisLeft);
 
 	// bind action mappings to Input functions
 	InputComponent->BindAction("Jump", IE_Pressed, this, &ACustomPlayerController::Jump);
@@ -294,5 +296,23 @@ void ACustomPlayerController::DropLeft()
 	if (character)
 	{
 		character->DropObject(EControllerHand::Left);
+	}
+}
+
+void ACustomPlayerController::GrabAxisLeft(float Value)
+{
+	AVRCharacter* character = Cast<AVRCharacter>(this->GetCharacter());
+	if (character)
+	{
+		character->GrabAxis_Left = Value;
+	}
+}
+
+void ACustomPlayerController::GrabAxisRight(float Value)
+{
+	AVRCharacter* character = Cast<AVRCharacter>(this->GetCharacter());
+	if (character)
+	{
+		character->GrabAxis_Right = Value;
 	}
 }

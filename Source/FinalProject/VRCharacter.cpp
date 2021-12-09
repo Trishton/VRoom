@@ -21,6 +21,8 @@ AVRCharacter::AVRCharacter()
 	bIsHoldingObjectRight = false;
 	TraceLength = 3;
 	TraceRadius = 8.f;
+	GrabAxis_Left = 0.f;
+	GrabAxis_Right = 0.f;
 	bReplicates = true;
 	bAlwaysRelevant = true;
 

@@ -101,6 +101,12 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void DropObject(const EControllerHand Hand);
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "VR")
+	float GrabAxis_Left;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "VR")
+	float GrabAxis_Right;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

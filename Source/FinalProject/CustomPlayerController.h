@@ -89,4 +89,8 @@ protected:
 		void DropRight();
 	UFUNCTION()
 		void DropLeft();
+	UFUNCTION()
+		void GrabAxisLeft(float Value);
+	UFUNCTION()
+		void GrabAxisRight(float Value);
 };
