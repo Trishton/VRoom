@@ -64,7 +64,6 @@ void ACustomPlayerController::SetupInputComponent()
 	InputComponent->BindAxis("Turn", this, &ACustomPlayerController::Turn);
 
 	// bind action mappings to Input functions
-	InputComponent->BindAction("TurnForward", IE_Pressed, this, &ACustomPlayerController::TurnForward);
 	InputComponent->BindAction("Jump", IE_Pressed, this, &ACustomPlayerController::Jump);
 	InputComponent->BindAction("Jump", IE_Released, this, &ACustomPlayerController::JumpRelease);
 	InputComponent->BindAction("Interact", IE_Pressed, this, &ACustomPlayerController::Interact);
@@ -200,15 +199,6 @@ void ACustomPlayerController::Turn(float value)
 	if (character)
 	{
 		character->Turn(value);
-	}
-}
-
-void ACustomPlayerController::TurnForward()
-{
-	APlayerCharacter* character = Cast<APlayerCharacter>(this->GetCharacter());
-	if (character)
-	{
-		character->TurnForward();
 	}
 }
 

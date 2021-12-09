@@ -11,12 +11,18 @@
 #include "PowerUpSpeedActor.h"
 #include "PowerUpHighJumpActor.h"
 #include "PowerUpMaxJumpActor.h"
+#include "StunGrenadeActor.h"
+
+float one_second = 1.f;
 
 // Sets default values
 APlayerCharacter::APlayerCharacter()
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+
+	// Boolean to tell us if we are currently stunned
+	bStunned = false;
 
 	// Enable double jumping
 	JumpMaxCount = 2;
@@ -27,6 +33,10 @@ APlayerCharacter::APlayerCharacter()
 	RunningSpeed = 600.f;
 	WalkingSpeed = 200.f;
 	JumpZVelocity = 600.f;
+
+	// Timer
+	Minutes = 1.f;
+	Seconds = 30.f;
 
 	// Don't rotate when the controller rotates. Let that just affect the camera.
 	bUseControllerRotationPitch = false;
@@ -64,7 +74,7 @@ APlayerCharacter::APlayerCharacter()
 
 void APlayerCharacter::Move(float value)
 {
-	if (CanPerformAction(ECharacterActionStateEnum::MOVE))
+	if (CanPerformAction(ECharacterActionStateEnum::MOVE) && !bStunned)
 	{
 		ApplyMovement(value);
 		UpdateAction(ECharacterActionStateEnum::MOVE);
@@ -87,7 +97,7 @@ void APlayerCharacter::ApplyMovement(float Value)
 
 void APlayerCharacter::Strafe(float value)
 {
-	if (CanPerformAction(ECharacterActionStateEnum::MOVE))
+	if (CanPerformAction(ECharacterActionStateEnum::MOVE) && !bStunned)
 	{
 		ApplyStrafe(value);
 		UpdateAction(ECharacterActionStateEnum::MOVE);
@@ -111,12 +121,9 @@ void APlayerCharacter::ApplyStrafe(float Value)
 
 void APlayerCharacter::Turn(float value)
 {
+	
 	AddControllerYawInput(value);
-}
-
-void APlayerCharacter::TurnForward()
-{
-	ApplyMovement(0.1f);
+	
 }
 
 void APlayerCharacter::LookUp(float value)
@@ -179,7 +186,7 @@ void APlayerCharacter::ConsumePowerUp()
 				actor->Destroy();
 				RunningSpeed = RunningSpeed + 400.f;
 				GetCharacterMovement()->MaxWalkSpeed = RunningSpeed;
-				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+				GetWorldTimerManager().SetTimer(PowerUpSpeedTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
 			}
 		}
 		else if (actor->IsA(APowerUpHighJumpActor::StaticClass())) {
@@ -187,14 +194,22 @@ void APlayerCharacter::ConsumePowerUp()
 				actor->Destroy();
 				JumpZVelocity = JumpZVelocity + 300.f;
 				GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
-				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+				GetWorldTimerManager().SetTimer(PowerUpHighJumpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
 			}
 		}
 		else if (actor->IsA(APowerUpMaxJumpActor::StaticClass())) {
 			if (JumpMaxCount == 2) {
 				actor->Destroy();
 				JumpMaxCount = 3;
-				GetWorldTimerManager().SetTimer(PowerUpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+				GetWorldTimerManager().SetTimer(PowerUpMaxJumpTimerHandle, this, &APlayerCharacter::PowerUpEnded, 5.f, false);
+			}
+		}
+		// is actually a debuff, but similar code so does the trick
+		else if (actor->IsA(AStunGrenadeActor::StaticClass())) {
+			if (!bStunned) {
+				bStunned = true;
+				actor->Destroy();
+				GetWorldTimerManager().SetTimer(StunTimerHandle, this, &APlayerCharacter::StunEnded, 3.f, false);
 			}
 		}
 	}
@@ -225,6 +240,34 @@ void APlayerCharacter::PowerUpEnded()
 		JumpMaxCount = 2;
 	}
 	
+}
+
+void APlayerCharacter::StunEnded()
+{
+	bStunned = false;
+}
+
+void APlayerCharacter::UpdateTimer()
+{
+	//// Name of level where Timer shows up
+	/*FString pie_name = "UEDPIE_0_RaceMap";
+	FString actual_name = "Cave";*/
+	
+	/*if (GetWorld()->GetMapName() == pie_name || GetWorld()->GetMapName() == actual_name) {
+		GEngine->AddOnScreenDebugMessage(-1, 1.f, FColor::Red, *GetWorld()->GetMapName());
+		Seconds = Seconds - 1.0;
+		if (Seconds == -1.f) {
+			Minutes--;
+			Seconds = 59;
+		}
+	}*/
+
+	// GEngine->AddOnScreenDebugMessage(-1, 1.f, FColor::Red, *GetWorld()->GetMapName());
+	Seconds = Seconds - 1.0;
+	if (Seconds == -1.f) {
+		Minutes--;
+		Seconds = 59;
+	}
 }
 
 bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
@@ -288,6 +331,8 @@ void APlayerCharacter::UpdateAction(ECharacterActionStateEnum NewAction)
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &APlayerCharacter::UpdateTimer, one_second, true);
 }
 
 // Called every frame
