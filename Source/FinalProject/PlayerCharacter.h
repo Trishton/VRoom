@@ -74,6 +74,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
 		bool bStunned;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Timer")
+		float Minutes;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Timer")
+		float Seconds;
+
 	UFUNCTION(BlueprintCallable)
 	void Move(float value);
 
@@ -113,10 +119,14 @@ public:
 	UFUNCTION()
 		void StunEnded();
 
+	UFUNCTION(BlueprintCallable)
+		void UpdateTimer();
+
 	FTimerHandle PowerUpSpeedTimerHandle;
 	FTimerHandle PowerUpMaxJumpTimerHandle;
 	FTimerHandle PowerUpHighJumpTimerHandle;
 	FTimerHandle StunTimerHandle;
+	FTimerHandle TimerHandle;
 
 protected:
 	// Called when the game starts or when spawned

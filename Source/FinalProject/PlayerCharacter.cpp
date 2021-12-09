@@ -13,6 +13,8 @@
 #include "PowerUpMaxJumpActor.h"
 #include "StunGrenadeActor.h"
 
+float one_second = 1.f;
+
 // Sets default values
 APlayerCharacter::APlayerCharacter()
 {
@@ -31,6 +33,10 @@ APlayerCharacter::APlayerCharacter()
 	RunningSpeed = 600.f;
 	WalkingSpeed = 200.f;
 	JumpZVelocity = 600.f;
+
+	// Timer
+	Minutes = 1.f;
+	Seconds = 30.f;
 
 	// Don't rotate when the controller rotates. Let that just affect the camera.
 	bUseControllerRotationPitch = false;
@@ -241,6 +247,29 @@ void APlayerCharacter::StunEnded()
 	bStunned = false;
 }
 
+void APlayerCharacter::UpdateTimer()
+{
+	//// Name of level where Timer shows up
+	/*FString pie_name = "UEDPIE_0_RaceMap";
+	FString actual_name = "Cave";*/
+	
+	/*if (GetWorld()->GetMapName() == pie_name || GetWorld()->GetMapName() == actual_name) {
+		GEngine->AddOnScreenDebugMessage(-1, 1.f, FColor::Red, *GetWorld()->GetMapName());
+		Seconds = Seconds - 1.0;
+		if (Seconds == -1.f) {
+			Minutes--;
+			Seconds = 59;
+		}
+	}*/
+
+	// GEngine->AddOnScreenDebugMessage(-1, 1.f, FColor::Red, *GetWorld()->GetMapName());
+	Seconds = Seconds - 1.0;
+	if (Seconds == -1.f) {
+		Minutes--;
+		Seconds = 59;
+	}
+}
+
 bool APlayerCharacter::CanPerformAction(ECharacterActionStateEnum UpdatedAction)
 {
 	switch (CurrentActionState)
@@ -302,6 +331,8 @@ void APlayerCharacter::UpdateAction(ECharacterActionStateEnum NewAction)
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &APlayerCharacter::UpdateTimer, one_second, true);
 }
 
 // Called every frame
