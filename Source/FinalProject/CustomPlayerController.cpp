@@ -95,12 +95,12 @@ void ACustomPlayerController::DeterminePawnClass_Implementation()
 		// if (HMDConnected && bSpawnAsHMD)
 		if (HMDConnected)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to VR"));
+			// GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to VR"));
 			ServerSetPawn(PawnToUseA); // Set to VR
 		}
 		else
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to Desktop"));
+			// GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Set to Desktop"));
 			ServerSetPawn(PawnToUseB); // Set to Desktop
 		}
 	}
@@ -109,7 +109,7 @@ void ACustomPlayerController::DeterminePawnClass_Implementation()
 void ACustomPlayerController::ServerSetPawn_Implementation(TSubclassOf<APawn> InPawnClass)
 {
 	// MulticastSetPawn(InPawnClass);
-	GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Setting to new class"));
+	// GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Setting to new class"));
 	
 	MyPawnClass = InPawnClass;
 	

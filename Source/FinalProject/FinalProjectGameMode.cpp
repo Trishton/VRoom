@@ -34,14 +34,14 @@ AFinalProjectGameMode::AFinalProjectGameMode()
 
 UClass* AFinalProjectGameMode::GetDefaultPawnClassForController(AController* InController)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Getting default class"));
+	// GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Getting default class"));
 	ACustomPlayerController* MyController = Cast<ACustomPlayerController>(InController);
 	if (MyController)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Returning Pawn class"));
+		// GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Returning Pawn class"));
 		return MyController->GetPlayerPawnClass();
 	}
-	GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Did not find Pawn class"));
+	// GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("Did not find Pawn class"));
 	return DefaultPawnClass;
 }
 
