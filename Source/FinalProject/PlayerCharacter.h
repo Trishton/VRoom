@@ -68,6 +68,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
 		float JumpZVelocity;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
+		APlayerController* PC;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
+		bool bStunned;
+
 	UFUNCTION(BlueprintCallable)
 	void Move(float value);
 
@@ -76,9 +82,6 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void Turn(float value);
-
-	UFUNCTION(BlueprintCallable)
-	void TurnForward();
 
 	UFUNCTION(BlueprintCallable)
 	void LookUp(float value);
@@ -107,7 +110,13 @@ public:
 	UFUNCTION()
 	void PowerUpEnded();
 
-	FTimerHandle PowerUpTimerHandle;
+	UFUNCTION()
+		void StunEnded();
+
+	FTimerHandle PowerUpSpeedTimerHandle;
+	FTimerHandle PowerUpMaxJumpTimerHandle;
+	FTimerHandle PowerUpHighJumpTimerHandle;
+	FTimerHandle StunTimerHandle;
 
 protected:
 	// Called when the game starts or when spawned

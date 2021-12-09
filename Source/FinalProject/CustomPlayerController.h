@@ -67,8 +67,6 @@ protected:
 		void LookUp(float value);
 	UFUNCTION()
 		void Turn(float value);
-	UFUNCTION()
-		void TurnForward();
 
 	UFUNCTION()
 		void Jump();
