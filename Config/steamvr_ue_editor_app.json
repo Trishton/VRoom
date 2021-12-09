@@ -2,15 +2,15 @@
 	"source": "UE",
 	"applications": [
 		{
-			"app_key": "application.generated.ue.finalproject-18319896.ue4editor.exe",
+			"app_key": "application.generated.ue.finalproject-17735300.ue4editor.exe",
 			"launch_type": "url",
 			"url": "steam://launch/",
-			"action_manifest_path": "G:/Unreal Projects/vroom/Config/SteamVRBindings/steamvr_manifest.json",
+			"action_manifest_path": "C:/Unreal_Projects/vroom/Config/SteamVRBindings/steamvr_manifest.json",
 			"strings":
 			{
 				"en_us":
 				{
-					"name": "FinalProject-18319896 [UE Editor]"
+					"name": "FinalProject-17735300 [UE Editor]"
 				}
 			}
 		}
