@@ -22,6 +22,7 @@ AVRCharacter::AVRCharacter()
 	TraceLength = 3;
 	TraceRadius = 8.f;
 	bReplicates = true;
+	bAlwaysRelevant = true;
 
 	// Set up origin for HUD
 	VROriginComponent = CreateDefaultSubobject<USceneComponent>(TEXT("VRCameraOrigin"));
@@ -41,6 +42,7 @@ AVRCharacter::AVRCharacter()
 	HeadSkeletalMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HeadMeshComponent"));
 	HeadSkeletalMeshComponent->AttachToComponent(CameraComponent, FAttachmentTransformRules::KeepRelativeTransform);
 	HeadSkeletalMeshComponent->SetIsReplicated(true);
+	HeadSkeletalMeshComponent->bOwnerNoSee = true; // Hide head from owner
 
 	// Set up Left Hand Motion Controller
 	LeftHandComponent = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("LeftHand"));
