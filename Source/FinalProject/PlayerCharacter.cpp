@@ -225,7 +225,7 @@ void APlayerCharacter::BeginPlay()
 	}
 	else if (GetWorld()->GetMapName() == "UEDPIE_0_Level1VR" || GetWorld()->GetMapName() == "Level1VR") {
 		Minutes = 1.f;
-		Seconds = 35.f;
+		Seconds = 5.f;
 	}
 
 	bStunned = true;
