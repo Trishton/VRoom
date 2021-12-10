@@ -26,3 +26,13 @@
 ## Other tools required
 
 - SteamVR and SteamVR compatible HMD for VR
+
+## Known issues with opening in editor
+
+Due to the loading order of the SteamVR plugin in the Unreal Editor, a specific
+node will fail to load everytime a new instance of the editor is loaded. This
+node is the steamVR skeletal anim node used by both the right hand animation bp
+and left hand animation bp. If this node fails to load, this is what the event
+graph should look like for both the right hand and left hand animation bp.
+
+![Images/HandAnimGraph.png]()
