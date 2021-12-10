@@ -35,4 +35,4 @@ node is the steamVR skeletal anim node used by both the right hand animation bp
 and left hand animation bp. If this node fails to load, this is what the event
 graph should look like for both the right hand and left hand animation bp.
 
-![Images/HandAnimGraph.png]()
+![](Images/HandAnimGraph.png)
